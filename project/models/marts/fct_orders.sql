@@ -6,5 +6,5 @@ select
     o.total_amount,
     i.items_total
 from {{ ref('stg_orders') }} as o
-left join {{ ref('int_order_item_totals') }} as i
+left join {{ ref('int_order_item_totals_inline') }} as i
     on o.order_id = i.order_id
