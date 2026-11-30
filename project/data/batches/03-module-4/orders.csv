@@ -1,0 +1,2 @@
+order_id,customer_id,created_at,status,total_amount,updated_at,ingested_at
+101,1,2026-01-05 10:00:00,SHIPPED,150.00,2026-01-06 12:00:00,2026-01-08 08:00:00
