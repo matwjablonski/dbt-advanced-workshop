@@ -1,0 +1,4 @@
+product_id,product_name,category,list_price,updated_at
+P1,Kubek,home,100.00,2026-01-01 08:00:00
+P2,Kawa,food,50.00,2026-01-01 08:00:00
+P3,Ekspres,home,200.00,2026-01-01 08:00:00

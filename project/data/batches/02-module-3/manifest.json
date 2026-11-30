@@ -1,0 +1,3 @@
+{
+  "tables": ["orders", "order_items", "payments"]
+}

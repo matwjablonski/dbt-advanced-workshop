@@ -1,0 +1,4 @@
+item_id,order_id,product_id,quantity,unit_price
+A,101,P1,1,100.00
+B,101,P2,1,50.00
+C,102,P3,1,200.00
