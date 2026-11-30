@@ -5,6 +5,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import duckdb
@@ -13,6 +14,7 @@ import duckdb
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 DATABASE = PROJECT_DIR / "retail.duckdb"
 BATCHES_DIR = PROJECT_DIR / "data" / "batches"
+TABLE_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*\Z")
 
 # Column order is also the CSV contract. Keep raw values close to the source.
 TABLES = {
@@ -141,18 +143,37 @@ def apply(batch_name):
     print(f"Applied batch {batch_name}.")
 
 
+def read_table(table_name):
+    """Print rows from a schema-qualified table or view without changing the database."""
+    if not TABLE_NAME.fullmatch(table_name):
+        raise ValueError("Use a schema-qualified name, e.g. raw.orders or main.fct_orders.")
+    if not DATABASE.exists():
+        raise ValueError("Run this first: python scripts/data.py reset")
+
+    schema, table = table_name.split(".")
+    with duckdb.connect(str(DATABASE), read_only=True) as connection:
+        result = connection.execute(f'SELECT * FROM "{schema}"."{table}"')
+        print(" | ".join(column[0] for column in result.description))
+        for row in result.fetchall():
+            print(" | ".join(str(value) if value is not None else "NULL" for value in row))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("reset", help="recreate an empty local database")
     apply_command = commands.add_parser("apply", help="apply a data batch")
     apply_command.add_argument("batch", help="batch directory name, e.g. 01-module-1")
+    read_command = commands.add_parser("read", help="read a table or view from the local database")
+    read_command.add_argument("table", help="schema-qualified name, e.g. raw.orders")
     args = parser.parse_args()
     try:
         if args.command == "reset":
             reset()
-        else:
+        elif args.command == "apply":
             apply(args.batch)
+        else:
+            read_table(args.table)
     except (duckdb.Error, OSError, ValueError, KeyError, json.JSONDecodeError) as error:
         parser.exit(1, f"Error: {error}\n")
 
