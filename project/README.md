@@ -27,6 +27,15 @@ python scripts/data.py apply 01-module-1
 
 `apply 01-module-1` loads the first batch into `raw.customers`, `raw.products`, `raw.orders`, `raw.order_items`, and `raw.payments`. The batch is applied in one transaction. Running it again changes nothing. If the batch files change after loading, the script reports an error and asks for `reset`.
 
+To read rows from a source table or dbt model, provide its schema-qualified name:
+
+```bash
+python scripts/data.py read raw.orders
+python scripts/data.py read main.fct_orders
+```
+
+`read` opens the existing database in read-only mode and prints column names and all rows. The second example works after building the `fct_orders` model.
+
 | Table | Grain | Rows after first `apply` |
 |---|---|---:|
 | `raw.customers` | one customer | 2 |
@@ -52,6 +61,18 @@ python scripts/data.py apply 02-module-3
 ```
 
 The batch changes order `102` from `PAID` to `SHIPPED` and adds order `103` for EUR 80, with an item and payment. `orders.updated_at` changes for `102` and has a later value for `103`, so both rows should pass the model filter. After rerunning the mart, expect three orders and EUR 430. Repeating `apply 02-module-3` changes nothing; rerunning `dbt run` checks that the model does not create duplicates.
+
+Task 3B uses the same data to compare `append` with `merge`. Restore `merge` and run `--full-refresh` afterward so the deliberate duplicate does not carry over to the next module.
+
+## Module 4
+
+After Task 3B, apply the batch containing a late correction to order `101`:
+
+```bash
+python scripts/data.py apply 03-module-4
+```
+
+The correction's `updated_at` is January 6 at 12:00, although `ingested_at` shows arrival on January 8 at 08:00. The mart already has order `103` with a newer `updated_at` of January 7 at 10:05. Task 4A shows why the original filter misses `101` and how a lookback works. Task 4B tests the risk of a target-side `incremental_predicates` range that is too narrow. Restore the correct model after each deliberate failure before continuing.
 
 ## Database for dbt
 
