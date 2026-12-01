@@ -4,13 +4,3 @@ config-version: 2
 profile: retail_shop
 
 model-paths: ["models"]
-
-models:
-  retail_shop:
-    staging:
-      +materialized: view
-    intermediate:
-      +materialized: view
-    marts:
-      +materialized: table
-      

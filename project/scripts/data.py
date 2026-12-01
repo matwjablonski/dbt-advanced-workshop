@@ -39,6 +39,10 @@ TABLES = {
         "payment_id VARCHAR PRIMARY KEY, order_id INTEGER, amount DECIMAL(12, 2), "
         "status VARCHAR, paid_at TIMESTAMP, updated_at TIMESTAMP"
     ),
+    "returns": (
+        "return_id VARCHAR PRIMARY KEY, order_id INTEGER, amount DECIMAL(12, 2), "
+        "status VARCHAR, processed_at TIMESTAMP"
+    ),
 }
 
 
@@ -131,6 +135,10 @@ def apply(batch_name):
                 raise ValueError("Apply earlier data batches first.")
 
             for table in tables:
+                # Day-one databases predate the returns exercise. Add only its
+                # new source table here so existing models and snapshots survive.
+                if table == "returns":
+                    connection.execute(f"CREATE TABLE IF NOT EXISTS raw.returns ({TABLES['returns']})")
                 load_table(connection, table, batch_dir / f"{table}.csv")
             connection.execute(
                 "INSERT INTO raw._applied_batches (batch_name, sha256) VALUES (?, ?)",
