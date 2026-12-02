@@ -13,3 +13,13 @@ exposures:
     owner:
       name: Workshop team
       email: workshop@example.com
+  - name: sales_dashboard_pilot
+    label: Workshop pilot sales dashboard
+    type: dashboard
+    maturity: low
+    description: Workshop pilot for net revenue by order date.
+    depends_on:
+      - ref('sales_dashboard_pilot')
+    owner:
+      name: Workshop team
+      email: workshop@example.com

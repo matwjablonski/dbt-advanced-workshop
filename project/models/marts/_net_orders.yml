@@ -1,0 +1,25 @@
+version: 2
+models:
+  - name: net_orders
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: net_amount
+        data_tests: [not_null]
+unit_tests:
+  - name: net_orders_multiple_and_missing_returns
+    model: net_orders
+    given:
+      - input: ref('fct_orders')
+        rows:
+          - {order_id: 201, ordered_at: '2026-01-05 10:00:00', total_amount: 100.00}
+          - {order_id: 202, ordered_at: '2026-01-05 11:00:00', total_amount: 50.00}
+      - input: source('commerce', 'returns')
+        rows:
+          - {return_id: R1, order_id: 201, amount: 20.00, status: COMPLETED, processed_at: '2026-01-10 09:00:00'}
+          - {return_id: R2, order_id: 201, amount: 10.00, status: COMPLETED, processed_at: '2026-01-11 09:00:00'}
+          - {return_id: R3, order_id: 201, amount: 15.00, status: PENDING, processed_at: null}
+    expect:
+      rows:
+        - {order_id: 201, net_amount: 70.00}
+        - {order_id: 202, net_amount: 50.00}
