@@ -9,10 +9,14 @@ with selected_orders as (
            total_amount, updated_at
     from {{ ref('stg_orders') }}
     {% if is_incremental() %}
+    {% if var('backfill_order_id', none) is not none %}
+    where order_id = {{ var('backfill_order_id') | int }}
+    {% else %}
     where updated_at >= (
-        select coalesce(max(updated_at), timestamp '1900-01-01')
+        select coalesce(max(updated_at) - interval '2 days', timestamp '1900-01-01')
         from {{ this }}
     )
+    {% endif %}
     {% endif %}
 )
 

@@ -1,0 +1,15 @@
+version: 2
+models:
+  - name: daily_revenue
+    description: One order date per row; amounts before refunds, in EUR.
+    config:
+      materialized: table
+      contract:
+        enforced: true
+    columns:
+      - name: order_date
+        data_type: date
+        description: Date on which the order was placed.
+      - name: revenue
+        data_type: decimal(18,2)
+        description: Sum of order amounts before refunds, in EUR.

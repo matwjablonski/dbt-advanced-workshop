@@ -166,6 +166,16 @@ def read_table(table_name):
             print(" | ".join(str(value) if value is not None else "NULL" for value in row))
 
 
+def show_queries(queries):
+    """Display one or more SQL query results from the local database."""
+    if not DATABASE.exists():
+        raise ValueError("Run this first: python scripts/data.py reset")
+
+    with duckdb.connect(str(DATABASE), read_only=True) as connection:
+        for query in queries:
+            connection.sql(query).show()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -174,14 +184,18 @@ def main():
     apply_command.add_argument("batch", help="batch directory name, e.g. 01-module-1")
     read_command = commands.add_parser("read", help="read a table or view from the local database")
     read_command.add_argument("table", help="schema-qualified name, e.g. raw.orders")
+    query_command = commands.add_parser("query", help="display one or more SQL query results")
+    query_command.add_argument("sql", nargs="+", help="SQL query to run against the local database")
     args = parser.parse_args()
     try:
         if args.command == "reset":
             reset()
         elif args.command == "apply":
             apply(args.batch)
-        else:
+        elif args.command == "read":
             read_table(args.table)
+        else:
+            show_queries(args.sql)
     except (duckdb.Error, OSError, ValueError, KeyError, json.JSONDecodeError) as error:
         parser.exit(1, f"Error: {error}\n")
 
