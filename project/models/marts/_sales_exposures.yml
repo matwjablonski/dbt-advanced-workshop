@@ -1,0 +1,15 @@
+version: 2
+exposures:
+  - name: sales_dashboard_workshop
+    label: Workshop sales dashboard
+    type: dashboard
+    maturity: low
+    description: >
+      Net EUR revenue by order date. Returns reduce the order they relate to;
+      only COMPLETED returns are subtracted and multiple returns are aggregated before the join. The workshop dashboard
+      is not deployed.
+    depends_on:
+      - ref('daily_net_by_order_date')
+    owner:
+      name: Workshop team
+      email: workshop@example.com
